@@ -1,0 +1,23 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Project;
+use App\Models\Task;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $projects = Project::factory()->createMany([
+            ['name' => 'Website Redesign'],
+            ['name' => 'Mobile App'],
+            ['name' => 'Marketing'],
+        ]);
+
+        $projects->each(fn (Project $project) => Task::factory()->count(4)->for($project)->create());
+
+        Task::factory()->count(2)->create();
+    }
+}

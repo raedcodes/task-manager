@@ -1,0 +1,27 @@
+meta {
+  name: Create task
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/tasks
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Task from Bruno",
+    "project_id": {{projectId}}
+  }
+}
+
+assert {
+  res.status: eq 302
+}
+
+settings {
+  encodeUrl: true
+  followRedirects: false
+}

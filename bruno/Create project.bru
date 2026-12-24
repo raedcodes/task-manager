@@ -1,0 +1,34 @@
+meta {
+  name: Create project
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/projects
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Bruno {{$timestamp}}"
+  }
+}
+
+assert {
+  res.status: eq 302
+}
+
+script:post-response {
+  const match = String(res.getHeader('location') || '').match(/projects\/(\d+)\/tasks/);
+
+  if (match) {
+    bru.setVar('projectId', match[1]);
+  }
+}
+
+settings {
+  encodeUrl: true
+  followRedirects: false
+}

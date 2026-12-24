@@ -1,0 +1,28 @@
+meta {
+  name: List project tasks
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/projects/{{projectId}}/tasks
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  // The page is HTML, so read the task ids from its list. taskId is the last task.
+  const ids = [...String(res.getBody()).matchAll(/data-id="(\d+)"/g)].map((match) => Number(match[1]));
+
+  bru.setVar('taskId', ids.length ? ids[ids.length - 1] : '');
+  bru.setVar('reversedTaskIds', JSON.stringify([...ids].reverse()));
+}
+
+settings {
+  encodeUrl: true
+  followRedirects: false
+}

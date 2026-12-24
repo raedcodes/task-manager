@@ -1,0 +1,26 @@
+meta {
+  name: Reorder tasks
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/projects/{{projectId}}/tasks/reorder
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "ids": {{reversedTaskIds}}
+  }
+}
+
+assert {
+  res.status: eq 204
+}
+
+settings {
+  encodeUrl: true
+  followRedirects: false
+}

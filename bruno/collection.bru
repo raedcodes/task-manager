@@ -1,0 +1,22 @@
+headers {
+  Accept: application/json
+  X-XSRF-TOKEN: {{xsrfToken}}
+}
+
+script:post-response {
+  // Laravel sends its CSRF token as a cookie; keep it for the next request's header.
+  const cookies = [].concat(res.getHeader('set-cookie') || []);
+  const xsrf = cookies.find((cookie) => cookie.startsWith('XSRF-TOKEN='));
+
+  if (xsrf) {
+    bru.setVar('xsrfToken', decodeURIComponent(xsrf.split(';')[0].slice('XSRF-TOKEN='.length)));
+  }
+}
+
+docs {
+  Send "List all tasks" first: it fetches the CSRF token the other requests need.
+  Then "Create project" and "List project tasks" fill in projectId and taskId.
+
+  These are web routes: pages return HTML, and saving or deleting returns a
+  302 redirect. Validation errors return 422 with JSON.
+}

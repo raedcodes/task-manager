@@ -1,0 +1,20 @@
+meta {
+  name: Edit task form
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/tasks/{{taskId}}/edit
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+settings {
+  encodeUrl: true
+  followRedirects: false
+}

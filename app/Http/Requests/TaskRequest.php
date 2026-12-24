@@ -18,7 +18,7 @@ class TaskRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+            'project_id' => ['required', 'integer', 'exists:projects,id'],
         ];
     }
 }

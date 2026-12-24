@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Project;
 use App\Models\Task;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ProjectSeeder extends Seeder
@@ -14,12 +13,33 @@ class ProjectSeeder extends Seeder
      */
     public function run(): void
     {
-        $projects = Project::factory()->createMany([
-            ['name' => 'Website Redesign'],
-            ['name' => 'Mobile App'],
-            ['name' => 'Marketing'],
-        ]);
+        $projects = [
+            'Website Redesign' => [
+                'Audit the current site navigation',
+                'Update the homepage layout',
+                'Rewrite the product page copy',
+                'Test the mobile navigation menu',
+            ],
+            'Mobile App' => [
+                'Create the account setup flow',
+                'Design the home screen wireframes',
+                'Test push notification settings',
+                'Review the app store screenshots',
+            ],
+            'Marketing' => [
+                'Draft the product launch campaign',
+                'Write the monthly newsletter',
+                'Schedule social media announcements',
+                'Review campaign engagement metrics',
+            ],
+        ];
 
-        $projects->each(fn (Project $project) => Task::factory()->count(4)->for($project)->create());
+        foreach ($projects as $name => $taskNames) {
+            $project = Project::factory()->create(['name' => $name]);
+
+            foreach ($taskNames as $taskName) {
+                Task::factory()->for($project)->create(['name' => $taskName]);
+            }
+        }
     }
 }

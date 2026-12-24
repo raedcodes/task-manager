@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Project;
 use App\Models\Task;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class TaskSeeder extends Seeder
@@ -13,6 +13,8 @@ class TaskSeeder extends Seeder
      */
     public function run(): void
     {
-        Task::factory()->count(2)->create();
+        $project = Project::query()->first() ?? Project::factory()->create();
+
+        Task::factory()->count(2)->for($project)->create();
     }
 }

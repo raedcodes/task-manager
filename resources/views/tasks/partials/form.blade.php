@@ -15,9 +15,9 @@
 
     <div>
         <label for="task-project" class="sr-only">Project</label>
-        <select id="task-project" name="project_id"
+        <select id="task-project" name="project_id" required
                 class="w-full rounded-md border border-gray-300 px-3 py-2 sm:w-48">
-            <option value="">No project</option>
+            <option value="" disabled @selected(!$currentProjectId)>Select a project</option>
             @foreach ($projects as $project)
                 <option value="{{ $project->id }}" @selected($currentProjectId === $project->id)>
                     {{ $project->name }}

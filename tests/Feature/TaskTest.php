@@ -18,17 +18,29 @@ it('lists tasks ordered by priority', function () {
 
 it('adds a new task to the bottom of the list', function () {
     Task::factory()->count(2)->create();
+    $project = Project::factory()->create();
 
-    $this->post(route('tasks.store'), ['name' => 'New task'])
+    $this->post(route('tasks.store'), ['name' => 'New task', 'project_id' => $project->id])
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
-    expect(Task::firstWhere('name', 'New task')->priority)->toBe(3);
+    expect(Task::firstWhere('name', 'New task'))
+        ->priority->toBe(3)
+        ->project_id->toBe($project->id);
 });
 
 it('requires a task name', function () {
-    $this->post(route('tasks.store'), ['name' => ''])
+    $project = Project::factory()->create();
+
+    $this->post(route('tasks.store'), ['name' => '', 'project_id' => $project->id])
         ->assertSessionHasErrors('name');
+
+    expect(Task::count())->toBe(0);
+});
+
+it('requires a project', function () {
+    $this->post(route('tasks.store'), ['name' => 'Task'])
+        ->assertSessionHasErrors('project_id');
 
     expect(Task::count())->toBe(0);
 });

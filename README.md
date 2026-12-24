@@ -146,6 +146,7 @@ To deploy an update, pull the latest code and repeat steps 1 and 3.
 | `app/Models/Task.php` | Task model. Sets a new task's priority and closes gaps after a delete |
 | `app/Models/Project.php` | Project model |
 | `app/Actions/ReorderTasks.php` | Saves a new order after a drag and drop |
+| `app/Services/` | Task and project operations used by the controllers |
 | `app/Http/Controllers/TaskController.php` | Task CRUD and the reorder endpoint |
 | `app/Http/Controllers/ProjectController.php` | Creating projects |
 | `app/Http/Requests/` | Validation (Form Requests) |

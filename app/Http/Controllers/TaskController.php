@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\ReorderTasks;
 use App\Http\Requests\ReorderTasksRequest;
 use App\Http\Requests\TaskRequest;
-use App\Models\Project;
 use App\Models\Task;
+use App\Services\ProjectService;
+use App\Services\TaskService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -14,20 +14,25 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
+    public function __construct(
+        private TaskService $taskService,
+        private ProjectService $projectService
+    ) {}
+
     public function index(Request $request): View
     {
         $selectedProjectId = $request->integer('project_id') ?: null;
 
         return view('tasks.index', [
-            'tasks' => Task::with('project')->inProject($selectedProjectId)->ordered()->get(),
-            'projects' => Project::orderBy('name')->get(),
+            'tasks' => $this->taskService->getTasks($selectedProjectId),
+            'projects' => $this->projectService->getProjects(),
             'selectedProjectId' => $selectedProjectId,
         ]);
     }
 
     public function store(TaskRequest $request): RedirectResponse
     {
-        $task = Task::create($request->validated());
+        $task = $this->taskService->createTask($request->validated());
 
         return to_route('tasks.index', ['project_id' => $task->project_id])
             ->with('status', 'Task created.');
@@ -37,13 +42,13 @@ class TaskController extends Controller
     {
         return view('tasks.edit', [
             'task' => $task,
-            'projects' => Project::orderBy('name')->get(),
+            'projects' => $this->projectService->getProjects(),
         ]);
     }
 
     public function update(TaskRequest $request, Task $task): RedirectResponse
     {
-        $task->update($request->validated());
+        $task = $this->taskService->updateTask($task, $request->validated());
 
         return to_route('tasks.index', ['project_id' => $task->project_id])
             ->with('status', 'Task updated.');
@@ -51,14 +56,14 @@ class TaskController extends Controller
 
     public function destroy(Task $task): RedirectResponse
     {
-        $task->delete();
+        $this->taskService->deleteTask($task);
 
         return back()->with('status', 'Task deleted.');
     }
 
-    public function reorder(ReorderTasksRequest $request, ReorderTasks $reorderTasks): Response
+    public function reorder(ReorderTasksRequest $request): Response
     {
-        $reorderTasks->handle($request->orderedIds());
+        $this->taskService->reorderTasks($request->orderedIds());
 
         return response()->noContent();
     }

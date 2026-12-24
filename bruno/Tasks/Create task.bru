@@ -1,18 +1,18 @@
 meta {
-  name: Update task
+  name: Create task
   type: http
-  seq: 7
+  seq: 2
 }
 
-put {
-  url: {{baseUrl}}/tasks/{{taskId}}
+post {
+  url: {{baseUrl}}/tasks
   body: json
   auth: none
 }
 
 body:json {
   {
-    "name": "Renamed from Bruno",
+    "name": "Task from Bruno",
     "project_id": {{projectId}}
   }
 }
@@ -23,5 +23,6 @@ assert {
 
 settings {
   encodeUrl: true
+  timeout: 0
   followRedirects: false
 }

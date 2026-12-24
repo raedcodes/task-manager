@@ -1,20 +1,21 @@
 meta {
-  name: Delete project
+  name: List all tasks
   type: http
-  seq: 10
+  seq: 1
 }
 
-delete {
-  url: {{baseUrl}}/projects/{{projectId}}
+get {
+  url: {{baseUrl}}/tasks
   body: none
   auth: none
 }
 
 assert {
-  res.status: eq 302
+  res.status: eq 200
 }
 
 settings {
   encodeUrl: true
+  timeout: 0
   followRedirects: false
 }

@@ -1,11 +1,11 @@
 meta {
-  name: Delete task
+  name: Delete project
   type: http
-  seq: 9
+  seq: 1
 }
 
 delete {
-  url: {{baseUrl}}/tasks/{{taskId}}
+  url: {{baseUrl}}/projects/{{projectId}}
   body: none
   auth: none
 }
@@ -16,5 +16,6 @@ assert {
 
 settings {
   encodeUrl: true
+  timeout: 0
   followRedirects: false
 }

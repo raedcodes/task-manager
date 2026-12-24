@@ -1,7 +1,7 @@
 meta {
   name: Create project
   type: http
-  seq: 3
+  seq: 2
 }
 
 post {
@@ -22,7 +22,7 @@ assert {
 
 script:post-response {
   const match = String(res.getHeader('location') || '').match(/projects\/(\d+)\/tasks/);
-
+  
   if (match) {
     bru.setVar('projectId', match[1]);
   }
@@ -30,5 +30,6 @@ script:post-response {
 
 settings {
   encodeUrl: true
+  timeout: 0
   followRedirects: false
 }

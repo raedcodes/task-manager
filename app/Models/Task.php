@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Task extends Model
 {
-    /** @use HasFactory<\Database\Factories\TaskFactory> */
+    /** @use HasFactory<TaskFactory> */
     use HasFactory;
 
     /**
@@ -77,6 +78,6 @@ class Task extends Model
 
     public function scopeInProject(Builder $query, ?int $projectId): void
     {
-        $query->when($projectId, fn(Builder $query) => $query->where('project_id', $projectId));
+        $query->when($projectId, fn (Builder $query) => $query->where('project_id', $projectId));
     }
 }

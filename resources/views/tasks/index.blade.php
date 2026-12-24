@@ -48,7 +48,9 @@
         </button>
     </form>
 
-    @if ($tasks->isEmpty())
+    @if ($projects->isEmpty())
+        <p class="text-center text-gray-500">No projects yet. Create one above, then add your first task.</p>
+    @elseif ($tasks->isEmpty())
         <p class="text-center text-gray-500">No tasks yet. Add your first one above.</p>
     @elseif ($selectedProjectId)
         <p class="mb-2 text-sm text-gray-500">Drag tasks by the handle to change their priority.</p>

@@ -24,20 +24,32 @@ class TaskService
 
     public function createTask(array $data): Task
     {
-        return Task::create($data);
+        return DB::transaction(function () use ($data): Task {
+            $this->lockProjects($data['project_id']);
+
+            return Task::create($data);
+        });
     }
 
     public function updateTask(Task $task, array $data): Task
     {
-        // Moving a task to another project also renumbers the old one.
-        DB::transaction(fn () => $task->update($data));
+        return DB::transaction(function () use ($task, $data): Task {
+            // Moving a task to another project also renumbers the old one.
+            $this->lockProjects($task->project_id, $data['project_id']);
 
-        return $task;
+            $task->refresh()->update($data);
+
+            return $task;
+        });
     }
 
     public function deleteTask(Task $task): void
     {
-        DB::transaction(fn () => $task->delete());
+        DB::transaction(function () use ($task): void {
+            $this->lockProjects($task->project_id);
+
+            $task->refresh()->delete();
+        });
     }
 
     /**
@@ -45,6 +57,21 @@ class TaskService
      */
     public function reorderTasks(Project $project, array $orderedIds): void
     {
-        $this->reorderTasks->handle($project, $orderedIds);
+        DB::transaction(function () use ($project, $orderedIds): void {
+            $this->lockProjects($project->id);
+
+            $this->reorderTasks->handle($project, $orderedIds);
+        });
+    }
+
+    /**
+     * Make simultaneous changes to a project's priorities wait for each other.
+     *
+     * Call inside a transaction, before reading any priority. Locking in id
+     * order keeps two opposite moves from deadlocking.
+     */
+    private function lockProjects(int ...$projectIds): void
+    {
+        Project::whereKey($projectIds)->orderBy('id')->lockForUpdate()->get();
     }
 }

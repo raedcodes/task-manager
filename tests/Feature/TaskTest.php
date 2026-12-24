@@ -180,3 +180,16 @@ it('filters tasks by project', function () {
 it('returns 404 when filtering by a project that does not exist', function () {
     $this->get(route('projects.tasks.index', 999))->assertNotFound();
 });
+
+it('asks for a project first when there are none', function () {
+    $this->get(route('tasks.index'))
+        ->assertOk()
+        ->assertSee('No projects yet.')
+        ->assertDontSee('No tasks yet.');
+
+    Project::factory()->create();
+
+    $this->get(route('tasks.index'))
+        ->assertSee('No tasks yet.')
+        ->assertDontSee('No projects yet.');
+});

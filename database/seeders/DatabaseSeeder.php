@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Project;
-use App\Models\Task;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder

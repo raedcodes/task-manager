@@ -53,6 +53,7 @@ class Task extends Model
         });
     }
 
+    //set priority of new task to 1 or one more than the current max for that project
     private static function nextPriority(int $projectId): int
     {
         return (static::where('project_id', $projectId)->max('priority') ?? 0) + 1;
@@ -78,6 +79,6 @@ class Task extends Model
 
     public function scopeInProject(Builder $query, ?int $projectId): void
     {
-        $query->when($projectId, fn (Builder $query) => $query->where('project_id', $projectId));
+        $query->when($projectId, fn(Builder $query) => $query->where('project_id', $projectId));
     }
 }

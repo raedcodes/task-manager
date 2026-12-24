@@ -13,8 +13,36 @@ class TaskSeeder extends Seeder
      */
     public function run(): void
     {
-        $project = Project::query()->first() ?? Project::factory()->create();
+        $tasksByProject = [
+            'Website Redesign' => [
+                'Audit the current site navigation',
+                'Update the homepage layout',
+                'Rewrite the product page copy',
+                'Test the mobile navigation menu',
+            ],
+            'Mobile App' => [
+                'Create the account setup flow',
+                'Design the home screen wireframes',
+                'Test push notification settings',
+                'Review the app store screenshots',
+            ],
+            'Marketing' => [
+                'Draft the product launch campaign',
+                'Write the monthly newsletter',
+                'Schedule social media announcements',
+                'Review campaign engagement metrics',
+            ],
+        ];
 
-        Task::factory()->count(2)->for($project)->create();
+        foreach ($tasksByProject as $projectName => $taskNames) {
+            // Usually created by ProjectSeeder; created here if this seeder runs on its own.
+            $project = Project::firstOrCreate(['name' => $projectName]);
+
+            foreach ($taskNames as $taskName) {
+                Task::factory()->for($project)->create(['name' => $taskName]);
+            }
+        }
+
+        Task::factory()->count(2)->for(Project::firstWhere('name', 'Website Redesign'))->create();
     }
 }

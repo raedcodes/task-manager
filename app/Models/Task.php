@@ -57,6 +57,7 @@ class Task extends Model
         return (static::where('project_id', $projectId)->max('priority') ?? 0) + 1;
     }
 
+    // Sync the priorities of remaining tasks after a task is moved or deleted.
     private static function closeGap(int $projectId, int $priority): void
     {
         static::where('project_id', $projectId)
@@ -76,6 +77,6 @@ class Task extends Model
 
     public function scopeInProject(Builder $query, ?int $projectId): void
     {
-        $query->when($projectId, fn (Builder $query) => $query->where('project_id', $projectId));
+        $query->when($projectId, fn(Builder $query) => $query->where('project_id', $projectId));
     }
 }

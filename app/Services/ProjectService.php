@@ -19,4 +19,12 @@ class ProjectService
     {
         return Project::create($data);
     }
+
+    /**
+     * The project's tasks are deleted with it by the foreign key's cascade.
+     */
+    public function deleteProject(Project $project): void
+    {
+        $project->delete();
+    }
 }

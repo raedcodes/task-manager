@@ -13,6 +13,15 @@
                     </option>
                 @endforeach
             </select>
+
+            @if ($selectedProjectId)
+                <form method="POST" action="{{ route('projects.destroy', $selectedProjectId) }}"
+                      onsubmit="return confirm('Delete this project and all of its tasks ({{ $tasks->count() }})? This cannot be undone.')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-sm text-red-600 hover:underline">Delete project</button>
+                </form>
+            @endif
         </div>
 
         <form method="POST" action="{{ route('projects.store') }}">

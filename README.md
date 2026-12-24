@@ -148,7 +148,7 @@ To deploy an update, pull the latest code and repeat steps 1 and 3.
 | `app/Actions/ReorderTasks.php` | Saves a new order after a drag and drop |
 | `app/Services/` | Task and project operations used by the controllers |
 | `app/Http/Controllers/TaskController.php` | Task CRUD and the reorder endpoint |
-| `app/Http/Controllers/ProjectController.php` | Creating projects |
+| `app/Http/Controllers/ProjectController.php` | Creating and deleting projects |
 | `app/Http/Requests/` | Validation (Form Requests) |
 | `resources/views/tasks/` | Blade views |
 | `resources/js/tasks.js` | Drag and drop with SortableJS |
@@ -173,10 +173,11 @@ To deploy an update, pull the latest code and repeat steps 1 and 3.
 - Every task belongs to a project.
 - The project dropdown opens `/projects/<id>/tasks`, which shows only that project's tasks. `/tasks` shows all of them.
 - Creating a project switches the list to that project straight away.
+- Deleting a project (from its page) also deletes its tasks, through the foreign key's `cascadeOnDelete`.
 
 ## Possible improvements
 
 - Authentication, so each user has their own tasks
-- Renaming and deleting projects
+- Renaming projects
 - Livewire or Inertia for updates without page reloads
 - Soft deletes, so deleted tasks can be restored

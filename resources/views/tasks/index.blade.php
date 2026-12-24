@@ -2,19 +2,18 @@
     <h1 class="mb-8 text-3xl font-bold">Tasks</h1>
 
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <form method="GET" action="{{ route('tasks.index') }}" class="flex items-center gap-2">
+        <div class="flex items-center gap-2">
             <label for="project-filter" class="font-medium">Project</label>
-            <select id="project-filter" name="project_id" onchange="this.form.submit()"
+            <select id="project-filter" onchange="window.location.href = this.value"
                     class="rounded-md border border-gray-300 bg-white px-3 py-2">
-                <option value="">All projects</option>
+                <option value="{{ route('tasks.index') }}">All projects</option>
                 @foreach ($projects as $project)
-                    <option value="{{ $project->id }}" @selected($selectedProjectId === $project->id)>
+                    <option value="{{ route('projects.tasks.index', $project) }}" @selected($selectedProjectId === $project->id)>
                         {{ $project->name }}
                     </option>
                 @endforeach
             </select>
-            <noscript><button type="submit" class="rounded-md border px-3 py-2">Filter</button></noscript>
-        </form>
+        </div>
 
         <form method="POST" action="{{ route('projects.store') }}">
             @csrf
@@ -42,36 +41,25 @@
 
     @if ($tasks->isEmpty())
         <p class="text-center text-gray-500">No tasks yet. Add your first one above.</p>
-    @else
+    @elseif ($selectedProjectId)
         <p class="mb-2 text-sm text-gray-500">Drag tasks by the handle to change their priority.</p>
 
-        <ul id="task-list" data-reorder-url="{{ route('tasks.reorder') }}" class="space-y-2">
-            @foreach ($tasks as $task)
-                <li data-id="{{ $task->id }}" class="flex items-center gap-3 rounded-lg bg-white px-4 py-3 shadow-sm">
-                    <span data-handle class="cursor-grab select-none text-gray-400" title="Drag to reorder">&#9776;</span>
+        @include('tasks.partials.list', ['reorderUrl' => route('projects.tasks.reorder', $selectedProjectId)])
+    @else
+        <p class="mb-2 text-sm text-gray-500">Open a project to change the priority of its tasks.</p>
 
-                    <span data-priority="{{ $task->priority }}" class="w-10 font-mono text-sm text-gray-500">
-                        #{{ $task->priority }}
-                    </span>
+        @php($tasksByProject = $tasks->groupBy('project_id'))
 
-                    <span class="flex-1">{{ $task->name }}</span>
+        @foreach ($projects as $project)
+            @continue(! $tasksByProject->has($project->id))
 
-                    @if ($task->project)
-                        <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">
-                            {{ $task->project->name }}
-                        </span>
-                    @endif
+            <section class="mb-6">
+                <h2 class="mb-2 text-lg font-semibold">
+                    <a href="{{ route('projects.tasks.index', $project) }}" class="hover:underline">{{ $project->name }}</a>
+                </h2>
 
-                    <a href="{{ route('tasks.edit', $task) }}" class="text-sm text-blue-600 hover:underline">Edit</a>
-
-                    <form method="POST" action="{{ route('tasks.destroy', $task) }}"
-                          onsubmit="return confirm('Delete this task?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-sm text-red-600 hover:underline">Delete</button>
-                    </form>
-                </li>
-            @endforeach
-        </ul>
+                @include('tasks.partials.list', ['tasks' => $tasksByProject[$project->id], 'reorderUrl' => null])
+            </section>
+        @endforeach
     @endif
 </x-layout>

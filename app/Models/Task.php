@@ -28,15 +28,40 @@ class Task extends Model
 
     protected static function booted(): void
     {
-        // New tasks are added to the bottom of the list.
+        // New tasks are added to the bottom of their project's list.
         static::creating(function (Task $task): void {
-            $task->priority ??= (static::max('priority') ?? 0) + 1;
+            $task->priority ??= static::nextPriority($task->project_id);
         });
 
-        // Close the gap left by a deleted task so priorities stay 1, 2, 3, ...
-        static::deleted(function (Task $task): void {
-            static::where('priority', '>', $task->priority)->decrement('priority');
+        // A task moved to another project goes to the bottom of that project's list.
+        static::updating(function (Task $task): void {
+            if ($task->isDirty('project_id')) {
+                $task->priority = static::nextPriority($task->project_id);
+            }
         });
+
+        // Close the gap left by a moved or deleted task so priorities stay 1, 2, 3, ...
+        static::updated(function (Task $task): void {
+            if ($task->wasChanged('project_id')) {
+                static::closeGap($task->getOriginal('project_id'), $task->getOriginal('priority'));
+            }
+        });
+
+        static::deleted(function (Task $task): void {
+            static::closeGap($task->project_id, $task->priority);
+        });
+    }
+
+    private static function nextPriority(int $projectId): int
+    {
+        return (static::where('project_id', $projectId)->max('priority') ?? 0) + 1;
+    }
+
+    private static function closeGap(int $projectId, int $priority): void
+    {
+        static::where('project_id', $projectId)
+            ->where('priority', '>', $priority)
+            ->decrement('priority');
     }
 
     public function project(): BelongsTo

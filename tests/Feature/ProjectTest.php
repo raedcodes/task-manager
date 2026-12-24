@@ -4,7 +4,7 @@ use App\Models\Project;
 
 it('creates a project and switches the list to it', function () {
     $this->post(route('projects.store'), ['name' => 'Website'])
-        ->assertRedirect(route('tasks.index', ['project_id' => Project::first()->id]));
+        ->assertRedirect(route('projects.tasks.index', Project::first()));
 
     expect(Project::where('name', 'Website')->exists())->toBeTrue();
 });

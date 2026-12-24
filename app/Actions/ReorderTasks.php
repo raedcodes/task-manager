@@ -2,29 +2,30 @@
 
 namespace App\Actions;
 
-use App\Models\Task;
+use App\Models\Project;
 use Illuminate\Support\Facades\DB;
 
 class ReorderTasks
 {
     /**
-     * Give the tasks their existing priority slots back in the new order.
+     * Give the project's tasks their existing priority slots back in the new order.
      *
-     * Reusing the slots (instead of numbering from 1) means a filtered list,
-     * e.g. one project's tasks, can be reordered without moving any other task.
+     * Reusing the slots (instead of numbering from 1) keeps priorities unique
+     * even if a task was added in another tab and is missing from the list.
      *
      * @param  list<int>  $orderedIds
      */
-    public function handle(array $orderedIds): void
+    public function handle(Project $project, array $orderedIds): void
     {
-        DB::transaction(function () use ($orderedIds): void {
-            $slots = Task::whereIn('id', $orderedIds)
+        DB::transaction(function () use ($project, $orderedIds): void {
+            $slots = $project->tasks()
+                ->whereIn('id', $orderedIds)
                 ->orderBy('priority')
                 ->lockForUpdate()
                 ->pluck('priority');
 
             foreach ($orderedIds as $index => $taskId) {
-                Task::whereKey($taskId)->update(['priority' => $slots[$index]]);
+                $project->tasks()->whereKey($taskId)->update(['priority' => $slots[$index]]);
             }
         });
     }

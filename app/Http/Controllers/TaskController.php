@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReorderTasksRequest;
 use App\Http\Requests\TaskRequest;
+use App\Models\Project;
 use App\Models\Task;
 use App\Services\ProjectService;
 use App\Services\TaskService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
@@ -19,14 +19,12 @@ class TaskController extends Controller
         private ProjectService $projectService
     ) {}
 
-    public function index(Request $request): View
+    public function index(?Project $project = null): View
     {
-        $selectedProjectId = $request->integer('project_id') ?: null;
-
         return view('tasks.index', [
-            'tasks' => $this->taskService->getTasks($selectedProjectId),
+            'tasks' => $this->taskService->getTasks($project?->id),
             'projects' => $this->projectService->getProjects(),
-            'selectedProjectId' => $selectedProjectId,
+            'selectedProjectId' => $project?->id,
         ]);
     }
 
@@ -34,7 +32,7 @@ class TaskController extends Controller
     {
         $task = $this->taskService->createTask($request->validated());
 
-        return to_route('tasks.index', ['project_id' => $task->project_id])
+        return to_route('projects.tasks.index', $task->project_id)
             ->with('status', 'Task created.');
     }
 
@@ -50,7 +48,7 @@ class TaskController extends Controller
     {
         $task = $this->taskService->updateTask($task, $request->validated());
 
-        return to_route('tasks.index', ['project_id' => $task->project_id])
+        return to_route('projects.tasks.index', $task->project_id)
             ->with('status', 'Task updated.');
     }
 
@@ -61,9 +59,9 @@ class TaskController extends Controller
         return back()->with('status', 'Task deleted.');
     }
 
-    public function reorder(ReorderTasksRequest $request): Response
+    public function reorder(ReorderTasksRequest $request, Project $project): Response
     {
-        $this->taskService->reorderTasks($request->orderedIds());
+        $this->taskService->reorderTasks($project, $request->orderedIds());
 
         return response()->noContent();
     }

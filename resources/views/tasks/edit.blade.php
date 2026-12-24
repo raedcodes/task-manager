@@ -10,7 +10,7 @@
             <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500">
                 Save changes
             </button>
-            <a href="{{ route('tasks.index', ['project_id' => $task->project_id]) }}" class="text-gray-600 hover:underline">
+            <a href="{{ route('projects.tasks.index', $task->project_id) }}" class="text-gray-600 hover:underline">
                 Cancel
             </a>
         </div>

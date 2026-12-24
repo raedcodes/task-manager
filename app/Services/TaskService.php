@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Actions\ReorderTasks;
+use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class TaskService
 {
@@ -17,7 +19,7 @@ class TaskService
      */
     public function getTasks(?int $projectId = null): Collection
     {
-        return Task::with('project')->inProject($projectId)->ordered()->get();
+        return Task::inProject($projectId)->ordered()->get();
     }
 
     public function createTask(array $data): Task
@@ -27,21 +29,22 @@ class TaskService
 
     public function updateTask(Task $task, array $data): Task
     {
-        $task->update($data);
+        // Moving a task to another project also renumbers the old one.
+        DB::transaction(fn () => $task->update($data));
 
         return $task;
     }
 
     public function deleteTask(Task $task): void
     {
-        $task->delete();
+        DB::transaction(fn () => $task->delete());
     }
 
     /**
      * @param  list<int>  $orderedIds
      */
-    public function reorderTasks(array $orderedIds): void
+    public function reorderTasks(Project $project, array $orderedIds): void
     {
-        $this->reorderTasks->handle($orderedIds);
+        $this->reorderTasks->handle($project, $orderedIds);
     }
 }

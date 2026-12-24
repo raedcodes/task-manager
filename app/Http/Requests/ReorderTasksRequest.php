@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ReorderTasksRequest extends FormRequest
 {
@@ -12,13 +13,18 @@ class ReorderTasksRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
             'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['required', 'integer', 'distinct', 'exists:tasks,id'],
+            'ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('tasks', 'id')->where('project_id', $this->route('project')->id),
+            ],
         ];
     }
 

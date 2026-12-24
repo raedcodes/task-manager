@@ -143,7 +143,7 @@ To deploy an update, pull the latest code and repeat steps 1 and 3.
 
 | Path | Purpose |
 | --- | --- |
-| `app/Models/Task.php` | Task model. Sets a new task's priority and closes gaps after a delete |
+| `app/Models/Task.php` | Task model. Sets a task's priority within its project and closes gaps after a move or delete |
 | `app/Models/Project.php` | Project model |
 | `app/Actions/ReorderTasks.php` | Saves a new order after a drag and drop |
 | `app/Services/` | Task and project operations used by the controllers |
@@ -156,25 +156,22 @@ To deploy an update, pull the latest code and repeat steps 1 and 3.
 
 ### Priority
 
-- `priority` is a single ordering across all tasks: 1 is the top of the list.
-- A new task gets the next number, so it appears at the bottom (`Task::creating` event).
-- When a task is deleted, every task below it moves up one place so the numbers stay 1, 2, 3, ... (`Task::deleted` event).
-- `priority` is not mass assignable. It can only change through the model events and drag and drop, never through the create or edit forms.
+- Each project has its own ordering: 1 is the top of that project's list.
+- A new task gets the next number in its project, so it appears at the bottom (`Task::creating` event).
+- A task moved to another project goes to the bottom of that project, and the gap it left behind is closed (`Task::updating` and `Task::updated` events).
+- When a task is deleted, the tasks below it in the same project move up one place so the numbers stay 1, 2, 3, ... (`Task::deleted` event).
+- `priority` is not mass assignable. It can only change through the model events and drag and drop, never directly through the create or edit forms.
 
 ### Drag and drop
 
-1. SortableJS lets you drag a task by its handle (☰).
-2. When you drop it, the browser sends the task IDs in their new order to `PATCH /tasks/reorder`.
+1. On a project's page, SortableJS lets you drag a task by its handle (☰). The "All projects" page groups tasks by project and has no drag and drop.
+2. When you drop it, the browser sends the task IDs in their new order to `PATCH /projects/<id>/tasks/reorder`. IDs from other projects are rejected.
 3. `ReorderTasks` takes the priority numbers those tasks already have and hands them out again in the new order, inside a database transaction.
-
-Reusing the existing numbers is what makes reordering work while a project filter is active. For example, if a project's tasks hold priorities 2, 5 and 7, dragging them around only shuffles 2, 5 and 7 between them. Tasks in other projects keep their place.
-
-The `tasks/reorder` route is registered before `Route::resource('tasks', ...)`. Otherwise Laravel would treat `reorder` as a task ID and route the request to `update`.
 
 ### Projects
 
-- Projects are optional: a task can have no project.
-- The project dropdown reloads the page with `?project_id=<id>` and shows only that project's tasks.
+- Every task belongs to a project.
+- The project dropdown opens `/projects/<id>/tasks`, which shows only that project's tasks. `/tasks` shows all of them.
 - Creating a project switches the list to that project straight away.
 
 ## Possible improvements

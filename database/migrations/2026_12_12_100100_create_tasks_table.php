@@ -12,8 +12,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('project_id')->constrained()->cascadeOnDelete();
             $table->string('name');
-            $table->unsignedInteger('priority')->index();
+            $table->unsignedInteger('priority');
             $table->timestamps();
+
+            $table->index(['project_id', 'priority']);
         });
     }
 

@@ -16,7 +16,7 @@ class ProjectController extends Controller
     {
         $project = $this->projectService->createProject($request->validated());
 
-        return to_route('tasks.index', ['project_id' => $project->id])
+        return to_route('projects.tasks.index', $project)
             ->with('status', 'Project created.');
     }
 }
